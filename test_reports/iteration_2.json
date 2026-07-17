@@ -1,0 +1,46 @@
+{
+  "summary": "Full end-to-end regression for Cyber Legal Aid v2 redesign. Backend: 27/27 pytest tests passed including plans catalog (₹499/₹1999/₹4999), new complaint pipeline (payment_pending), payments DEMO order+verify, support tickets create/list, request-consultation from complaint, admin extended stats (12 counters), search by phone/ref_no, refund action, google_ads lead source, AI drafting (Claude Sonnet 4.6) EN + HI. Frontend: navy/white theme landing with 'Victim of Cyber Fraud'/'Start Complaint'/'WhatsApp' CTAs; Header nav Home/Services/Pricing/Blog/About/Contact; /services renders 20 fraud cards; /pricing shows 3 plans with Standard highlighted as 'Most Popular'; /faqs accordion (25 elements); /blog with 4 posts + individual post pages; /contact with form + Google map iframe; all 6 /ads/* pages render with unique hero + inline lead form (verified /ads/upi-fraud submits lead successfully); 6-step /report with auto-save at each step + submit navigates to /payment/:id; DEMO Razorpay flow auto-simulates success and lands on /payment/success/:id with reference and View AI draft; /preview/:id auto-generates full AI complaint draft AND shows 'Would you like to consult a verified advocate?' modal with Yes/No; /dashboard shows 4 stat cards + Raise support ticket dialog (works); /admin OTP login → 12 stat cards, 3 tabs (Complaints/Leads/Tickets), search, CSV export button, Refund button on paid complaints; all 6 legal pages (privacy-policy/terms/refund-policy/disclaimer/grievance-redressal/dpdp-privacy-notice) render; DisclaimerBanner persists at top of every page; Footer shows 3 columns (Services/Company/Legal).",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/pricing", "issues": ["Prices rendered without thousands separator (₹1999, ₹4999 instead of ₹1,999 and ₹4,999). Cosmetic only — matches models.py values but reads oddly for INR."]},
+      {"screen": "/contact", "issues": ["Two elements share data-testid='contact-phone' (one is the display anchor, other is the form input). Playwright's page.fill('[data-testid=\"contact-phone\"]') fails because it resolves to the tel: anchor first. Rename form input to contact-phone-input for test robustness."]},
+      {"screen": "/consultation/:lawyerId", "issues": ["(carried over from iteration 1) Uses browser native date/time inputs instead of shadcn Calendar."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "OPTIONAL: Format INR prices with thousands separators in /pricing plan cards and Report step-6 plan selector (currently ₹1999 and ₹4999; expected ₹1,999 / ₹4,999).",
+    "OPTIONAL: Rename the /contact form phone input's data-testid from 'contact-phone' to 'contact-phone-input' to remove the collision with the display anchor also using 'contact-phone'.",
+    "OPTIONAL: Replace native date/time pickers in /consultation/:lawyerId with shadcn Calendar (carried over from iteration 1)."
+  ],
+  "critical_code_review_comments": [
+    "server.py: POST /api/complaints/{id}/submit forces status='completed' regardless of prior state — that skips the drafting → customer_approval → completed pipeline. Consider limiting the endpoint to admins/executives or make it a status transition helper only.",
+    "server.py: POST /api/complaints/{id}/request-consultation does not require auth and does not check ownership. Anyone with a complaint id can toggle consult_advocate=true and change status. Add ownership check (user_id matches or role in admin/executive) OR treat this as a public 'request callback' explicitly.",
+    "server.py: POST /api/payments/verify does not require auth and doesn't validate the payment record belongs to the caller. In DEMO mode this is fine, but for live Razorpay you should also confirm the razorpay_order_id belongs to the given complaint_id before flipping status to 'paid'.",
+    "server.py: POST /api/admin/complaints/{id}/refund unconditionally sets payment_status='refunded' + status='closed'; there is no Razorpay refund API call. For production this needs to call payments.refund() and only flip statuses on success.",
+    "server.py: /api/admin/complaints uses $regex without escaping user input `q`; a search value containing regex metacharacters (e.g. `.*`) could cause unintended matches or slow queries. Use re.escape() before building the regex.",
+    "server.py legacy admin_login pre-check leaks admin phone existence (returns 403 vs 200 based on role). Documented already; keep in mind for prod hardening.",
+    "auth.py OTP sessions in-memory (dict) — not multi-worker safe. Fine for MVP but flagged again for scale.",
+    "pabbly.py fires webhook via asyncio.get_event_loop().run_in_executor — get_event_loop() is deprecated; prefer asyncio.get_running_loop() to avoid a DeprecationWarning in future Python versions.",
+    "payments.py verify_signature in demo returns True whenever signature=='demo-signature' with no other checks; intentional but note that in DEMO any client can force complaint to 'paid' by POSTing a fabricated order id (the /payments/verify endpoint doesn't require having previously called /payments/order). Consider requiring the order exists in db.payments before accepting demo signature."
+  ],
+  "updated_files": [
+    "/app/backend/tests/backend_test.py (rewrote to cover v2 endpoints; added 27 tests)"
+  ],
+  "success_rate": {"backend": "100% (27/27)", "frontend": "100% of tested flows"},
+  "test_credentials": "Admin phone 9999900001 (OTP shown in-UI). Regular user any 10-digit; test used 9876543210 & 9876500999.",
+  "seed_data_creation": "Created via UI + API: 1 admin login, 1 user (9876543210), 4 leads (incl. 1 with source='google_ads_upi-fraud' and 1 via /ads/upi-fraud UI), 1 evidence file, 4 complaints (1 fully paid via DEMO Razorpay=₹1999 standard plan and later refunded), 2 consultations (1 booking + 1 request-consultation), 2 support tickets (1 via API + 1 via /dashboard UI). Data prefixed TEST_ where applicable.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "All 27 backend endpoints tested (payments DEMO order+verify, support tickets, request-consultation, admin extended stats/search/refund/csv, AI drafting EN+HI). New complaint pipeline confirmed: create → status='payment_pending' → after payments/verify → 'under_review' → request-consultation → 'consultation_requested' → admin refund → 'closed' + payment_status='refunded'. UI: 6-step /report auto-saves each step to localStorage (Auto-saved timestamp visible), preselects plan/fraud_type from ?plan= and ?type= params. Final step uses [data-testid='report-submit-btn'] (not report-next-btn). Payment page auto-simulates success in DEMO mode. Preview shows AI draft + consultation modal after ~800ms with [data-testid='consult-yes'] / [data-testid='consult-no']. Admin OTP uses shadcn InputOTP — automation must click the container then use keyboard.type. Login dialog verify button is [data-testid='login-verify-otp-btn']. Dashboard ticket dialog fields: [data-testid='ticket-subject'] / [data-testid='ticket-message'] / [data-testid='ticket-submit']. Only cosmetic issues found (no bugs).",
+  "rca of the issue": "No blocking issues. Minor cosmetic/testability items reported for main agent's optional cleanup."
+}

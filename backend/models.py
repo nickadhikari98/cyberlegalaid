@@ -15,7 +15,7 @@ def _now() -> str:
 
 # ---------- Auth ----------
 class OTPRequest(BaseModel):
-    phone: str = Field(..., description="10-digit Indian mobile with or without +91")
+    phone: str
     name: Optional[str] = None
 
 
@@ -30,7 +30,7 @@ class User(BaseModel):
     phone: str
     name: Optional[str] = None
     email: Optional[str] = None
-    role: Literal["user", "admin"] = "user"
+    role: Literal["user", "admin", "executive"] = "user"
     created_at: str = Field(default_factory=_now)
 
 
@@ -59,8 +59,27 @@ class IncidentDetails(BaseModel):
     suspect_bank_account: Optional[str] = None
     suspect_ifsc: Optional[str] = None
     suspect_website: Optional[str] = None
-    platform_used: Optional[str] = None  # phone/website/app/social
+    platform_used: Optional[str] = None
     transaction_id: Optional[str] = None
+
+
+class FinancialDetails(BaseModel):
+    my_bank: Optional[str] = None
+    my_account_last4: Optional[str] = None
+    my_upi: Optional[str] = None
+    reported_to_bank: bool = False
+    bank_complaint_ref: Optional[str] = None
+    fir_filed: bool = False
+    fir_number: Optional[str] = None
+    fir_police_station: Optional[str] = None
+
+
+class AdditionalInfo(BaseModel):
+    heard_about_us: Optional[str] = None
+    referral_code: Optional[str] = None
+    preferred_language: str = "en"
+    consent_marketing: bool = False
+    additional_notes: Optional[str] = None
 
 
 class PersonalInfo(BaseModel):
@@ -71,7 +90,7 @@ class PersonalInfo(BaseModel):
     city: Optional[str] = None
     state: Optional[str] = None
     pincode: Optional[str] = None
-    id_type: Optional[str] = None  # Aadhaar/PAN/DL
+    id_type: Optional[str] = None
     id_number: Optional[str] = None
 
 
@@ -87,8 +106,22 @@ class EvidenceFile(BaseModel):
 class ComplaintCreate(BaseModel):
     personal: PersonalInfo
     incident: IncidentDetails
+    financial: Optional[FinancialDetails] = None
+    additional: Optional[AdditionalInfo] = None
     evidence_ids: List[str] = []
     language: Literal["en", "hi"] = "en"
+    plan: Literal["basic", "standard", "priority"] = "basic"
+    consult_advocate: Optional[bool] = None
+    source: Optional[str] = "website"  # website / google_ads / meta_ads
+
+
+ComplaintStatus = Literal[
+    "new_lead", "payment_pending", "documents_pending",
+    "under_review", "drafting", "customer_approval",
+    "completed", "consultation_requested", "closed",
+    # legacy
+    "draft", "submitted", "in_review", "filed",
+]
 
 
 class Complaint(BaseModel):
@@ -98,13 +131,23 @@ class Complaint(BaseModel):
     user_id: Optional[str] = None
     personal: PersonalInfo
     incident: IncidentDetails
+    financial: Optional[FinancialDetails] = None
+    additional: Optional[AdditionalInfo] = None
     evidence: List[EvidenceFile] = []
     ai_draft_en: Optional[str] = None
     ai_draft_hi: Optional[str] = None
-    status: Literal["draft", "submitted", "in_review", "filed", "closed"] = "draft"
+    status: ComplaintStatus = "new_lead"
+    plan: Literal["basic", "standard", "priority"] = "basic"
+    consult_advocate: Optional[bool] = None
+    assigned_executive_id: Optional[str] = None
     assigned_advocate_id: Optional[str] = None
+    internal_notes: Optional[str] = None
     priority: Literal["low", "normal", "high", "urgent"] = "normal"
     language: str = "en"
+    source: str = "website"
+    payment_id: Optional[str] = None
+    payment_status: Literal["unpaid", "pending", "paid", "refunded", "failed"] = "unpaid"
+    amount_paise: int = 0
     created_at: str = Field(default_factory=_now)
     updated_at: str = Field(default_factory=_now)
 
@@ -123,7 +166,7 @@ class Lawyer(BaseModel):
     experience_years: int = 0
     rating: float = 4.5
     review_count: int = 0
-    consultation_fee: int = 0  # in INR
+    consultation_fee: int = 0
     bio: str = ""
     verified: bool = True
 
@@ -135,8 +178,8 @@ class ConsultationCreate(BaseModel):
     full_name: str
     phone: str
     email: Optional[str] = None
-    preferred_date: str  # YYYY-MM-DD
-    preferred_time: str  # HH:MM
+    preferred_date: str
+    preferred_time: str
     mode: Literal["phone", "video", "in_person"] = "phone"
     notes: Optional[str] = None
 
@@ -158,7 +201,7 @@ class Consultation(BaseModel):
     created_at: str = Field(default_factory=_now)
 
 
-# ---------- Lead (Ad landing) ----------
+# ---------- Lead (Ad landing / Contact page) ----------
 class LeadCreate(BaseModel):
     full_name: str
     phone: str
@@ -166,7 +209,8 @@ class LeadCreate(BaseModel):
     fraud_type: Optional[str] = None
     amount_lost: Optional[float] = None
     message: Optional[str] = None
-    source: Optional[str] = "website"  # google_ads, meta_ads, organic
+    source: Optional[str] = "website"  # google_ads, meta_ads, organic, contact_page, landing_upi_fraud etc.
+    city: Optional[str] = None
 
 
 class Lead(BaseModel):
@@ -178,8 +222,61 @@ class Lead(BaseModel):
     fraud_type: Optional[str] = None
     amount_lost: Optional[float] = None
     message: Optional[str] = None
+    city: Optional[str] = None
     source: str = "website"
     status: Literal["new", "contacted", "qualified", "converted", "closed"] = "new"
+    assigned_executive_id: Optional[str] = None
+    created_at: str = Field(default_factory=_now)
+
+
+# ---------- Support ticket ----------
+class SupportTicketCreate(BaseModel):
+    subject: str
+    message: str
+    complaint_id: Optional[str] = None
+    email: Optional[str] = None
+    phone: Optional[str] = None
+
+
+class SupportTicket(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=_uuid)
+    ticket_no: str = Field(default_factory=lambda: f"TCK-{uuid.uuid4().hex[:6].upper()}")
+    user_id: Optional[str] = None
+    subject: str
+    message: str
+    complaint_id: Optional[str] = None
+    email: Optional[str] = None
+    phone: Optional[str] = None
+    status: Literal["open", "in_progress", "resolved", "closed"] = "open"
+    created_at: str = Field(default_factory=_now)
+
+
+# ---------- Payment ----------
+class PaymentOrderCreate(BaseModel):
+    complaint_id: str
+    plan: Literal["basic", "standard", "priority"] = "basic"
+
+
+class PaymentVerify(BaseModel):
+    complaint_id: str
+    razorpay_order_id: str
+    razorpay_payment_id: str
+    razorpay_signature: str
+
+
+class Payment(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=_uuid)
+    user_id: Optional[str] = None
+    complaint_id: str
+    plan: str
+    amount_paise: int
+    razorpay_order_id: str
+    razorpay_payment_id: Optional[str] = None
+    status: Literal["created", "captured", "failed", "refunded"] = "created"
+    demo: bool = False
+    invoice_no: str = Field(default_factory=lambda: f"INV-{uuid.uuid4().hex[:8].upper()}")
     created_at: str = Field(default_factory=_now)
 
 
@@ -187,3 +284,17 @@ class Lead(BaseModel):
 class AIDraftRequest(BaseModel):
     complaint_id: str
     language: Literal["en", "hi"] = "en"
+
+
+# ---------- Plans catalog ----------
+PLANS = {
+    "basic":    {"key": "basic",    "name": "Basic",    "amount_paise":  49900, "gst_included": True,
+                 "features": ["Guided complaint form", "AI-drafted complaint (EN/HI)", "Email copy of complaint",
+                              "48-hour turnaround", "Standard support"]},
+    "standard": {"key": "standard", "name": "Standard", "amount_paise": 199900, "gst_included": True,
+                 "features": ["Everything in Basic", "Priority review by senior executive", "Filing assistance on cybercrime.gov.in",
+                              "WhatsApp status updates", "24-hour turnaround", "1 free minor revision"]},
+    "priority": {"key": "priority", "name": "Priority", "amount_paise": 499900, "gst_included": True,
+                 "features": ["Everything in Standard", "Same-day drafting", "Dedicated case executive",
+                              "30-min free consultation with an advocate", "Follow-up bank / RBI escalations", "3 revisions"]},
+}

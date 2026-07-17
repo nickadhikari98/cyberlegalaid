@@ -8,9 +8,9 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
-        sans: ['"Manrope"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+        sans: ['"Inter"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        serif: ['"Fraunces"', 'Georgia', 'serif'],
+        mono: ['ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       borderRadius: {
         lg: 'var(--radius)',
@@ -30,31 +30,34 @@ module.exports = {
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
-        forest: {
-          50: '#f0f6f3',
-          100: '#dbe9e0',
-          500: '#2e5c47',
-          700: '#1a3d2e',
-          900: '#0f2419',
+        navy: {
+          50:  '#f2f5fb',
+          100: '#dbe3f2',
+          200: '#b7c8e5',
+          300: '#8aa3d1',
+          500: '#3a5aa8',
+          700: '#1e3a75',
+          800: '#152a55',
+          900: '#0b1a3c',
         },
-        cream: '#f7f4ec',
-        amber: {
-          DEFAULT: '#d99c2b',
-          soft: '#f3d38a',
+        ash: {
+          50:  '#f7f8fa',
+          100: '#eef1f5',
+          200: '#e2e6ed',
+          300: '#cdd3dd',
+          500: '#8a93a1',
+          700: '#4a5262',
         },
       },
       keyframes: {
         'accordion-down': { from: { height: '0' }, to: { height: 'var(--radix-accordion-content-height)' } },
         'accordion-up': { from: { height: 'var(--radix-accordion-content-height)' }, to: { height: '0' } },
-        'fade-up': {
-          '0%': { opacity: '0', transform: 'translateY(12px)' },
-          '100%': { opacity: '1', transform: 'translateY(0)' },
-        },
+        'fade-in': { '0%': { opacity: '0', transform: 'translateY(4px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
-        'fade-up': 'fade-up 0.6s cubic-bezier(0.16,1,0.3,1) both',
+        'fade-in': 'fade-in 0.35s ease-out both',
       }
     }
   },

@@ -1,63 +1,86 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { ShieldStar } from "@phosphor-icons/react";
+import { ShieldCheck, WhatsappLogo, PhoneCall, EnvelopeSimple, MapPin } from "@phosphor-icons/react";
+
+const COL = [
+  {
+    title: "Services",
+    links: [
+      { to: "/services", label: "All Services" },
+      { to: "/ads/upi-fraud", label: "UPI Fraud" },
+      { to: "/ads/digital-arrest-scam", label: "Digital Arrest" },
+      { to: "/ads/sextortion", label: "Sextortion" },
+      { to: "/ads/investment-scam", label: "Investment Scam" },
+      { to: "/ads/blackmail", label: "Blackmail" },
+      { to: "/ads/cyber-fraud", label: "Cyber Fraud" },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { to: "/about", label: "About Us" },
+      { to: "/blog", label: "Blog" },
+      { to: "/pricing", label: "Pricing" },
+      { to: "/faqs", label: "FAQs" },
+      { to: "/contact", label: "Contact" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { to: "/privacy-policy", label: "Privacy Policy" },
+      { to: "/terms", label: "Terms & Conditions" },
+      { to: "/refund-policy", label: "Refund Policy" },
+      { to: "/disclaimer", label: "Disclaimer" },
+      { to: "/grievance-redressal", label: "Grievance Redressal" },
+      { to: "/dpdp-privacy-notice", label: "DPDP Privacy Notice" },
+    ],
+  },
+];
 
 export default function Footer() {
   return (
-    <footer data-testid="site-footer" className="bg-forest-900 text-cream mt-24">
-      <div className="mx-auto max-w-7xl px-6 md:px-10 py-16 grid md:grid-cols-4 gap-10">
-        <div>
-          <div className="flex items-center gap-2 mb-4">
-            <span className="grid h-9 w-9 place-items-center rounded-sm bg-cream text-forest-900">
-              <ShieldStar size={20} weight="duotone" />
+    <footer data-testid="site-footer" className="bg-navy-900 text-white/85 mt-20">
+      <div className="container-x py-14 grid md:grid-cols-2 lg:grid-cols-5 gap-10">
+        <div className="lg:col-span-2">
+          <div className="flex items-center gap-2.5 mb-4">
+            <span className="grid h-9 w-9 place-items-center rounded-md bg-white text-navy-800">
+              <ShieldCheck size={20} weight="fill" />
             </span>
-            <div className="font-serif text-xl font-semibold">Cyber Legal Aid</div>
+            <div>
+              <div className="text-base font-bold text-white">Cyber Legal Aid</div>
+              <div className="text-[10px] text-white/60 tracking-wider">BY LEXORBIT TECHNOLOGIES</div>
+            </div>
           </div>
-          <p className="text-sm text-cream/70 leading-relaxed">
-            India's trusted legal technology partner for cybercrime complaint preparation and independent advocate consultation.
+          <p className="text-sm text-white/70 leading-relaxed max-w-md">
+            India's trusted legal technology platform for cybercrime complaint preparation, filing assistance, and independent advocate consultation.
           </p>
-          <p className="overline mt-4 text-amber-soft">by LexOrbit Technologies</p>
+          <div className="mt-6 space-y-2 text-sm">
+            <div className="flex items-center gap-2 text-white/80"><PhoneCall size={16} /> <a href="tel:+919812345678" className="hover:text-white">+91-98XXX-XXXXX</a></div>
+            <div className="flex items-center gap-2 text-white/80"><WhatsappLogo size={16} /> <a href="https://wa.me/919812345678" target="_blank" rel="noopener noreferrer" className="hover:text-white">WhatsApp support</a></div>
+            <div className="flex items-center gap-2 text-white/80"><EnvelopeSimple size={16} /> <a href="mailto:support@cyberlegalaid.in" className="hover:text-white">support@cyberlegalaid.in</a></div>
+            <div className="flex items-center gap-2 text-white/80"><MapPin size={16} /> Delhi, India</div>
+          </div>
         </div>
 
-        <div>
-          <div className="overline text-amber mb-3">Platform</div>
-          <ul className="space-y-2 text-sm text-cream/80">
-            <li><Link to="/report" className="hover:text-amber">File a Complaint</Link></li>
-            <li><Link to="/lawyers" className="hover:text-amber">Advocate Directory</Link></li>
-            <li><Link to="/how-it-works" className="hover:text-amber">How it works</Link></li>
-            <li><Link to="/dashboard" className="hover:text-amber">My Dashboard</Link></li>
-          </ul>
-        </div>
-
-        <div>
-          <div className="overline text-amber mb-3">Resources</div>
-          <ul className="space-y-2 text-sm text-cream/80">
-            <li><a href="https://www.cybercrime.gov.in/" target="_blank" rel="noopener noreferrer" className="hover:text-amber">National Portal (Govt.)</a></li>
-            <li><a href="https://sancharsaathi.gov.in/" target="_blank" rel="noopener noreferrer" className="hover:text-amber">Sanchar Saathi</a></li>
-            <li>Helpline: <span className="font-mono">1930</span></li>
-          </ul>
-        </div>
-
-        <div>
-          <div className="overline text-amber mb-3">Company</div>
-          <ul className="space-y-2 text-sm text-cream/80">
-            <li><Link to="/about" className="hover:text-amber">About Us</Link></li>
-            <li>Terms of Service</li>
-            <li>Privacy Policy</li>
-            <li>Refund Policy</li>
-          </ul>
-        </div>
+        {COL.map((c) => (
+          <div key={c.title}>
+            <div className="text-white text-sm font-semibold mb-4">{c.title}</div>
+            <ul className="space-y-2 text-sm">
+              {c.links.map((l) => (
+                <li key={l.to}><Link to={l.to} className="text-white/70 hover:text-white">{l.label}</Link></li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
 
       <div className="border-t border-white/10">
-        <div className="mx-auto max-w-7xl px-6 md:px-10 py-6 text-xs text-cream/60">
-          <p className="mb-2">
-            <strong className="text-cream">Legal Disclaimer:</strong> Cyber Legal Aid is an independent Legal Technology
-            Platform operated by LexOrbit Technologies. We are not affiliated with the Government of India, cybercrime.gov.in,
-            any police department or government authority. Registration of FIR, investigation and legal action are solely at
-            the discretion of the competent authorities.
-          </p>
-          <p>© {new Date().getFullYear()} LexOrbit Technologies Pvt. Ltd. All rights reserved.</p>
+        <div className="container-x py-6 text-xs text-white/60 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+          <div className="max-w-3xl leading-relaxed">
+            <strong className="text-white">Legal Disclaimer:</strong> Cyber Legal Aid is an independent Legal Technology Platform operated by LexOrbit Technologies. We are not affiliated with the Government of India, cybercrime.gov.in, or any government authority.
+          </div>
+          <div>© {new Date().getFullYear()} LexOrbit Technologies Pvt. Ltd.</div>
         </div>
       </div>
     </footer>

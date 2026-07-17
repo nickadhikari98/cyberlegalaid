@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Manrope:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fraunces:wght@500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,94 +6,103 @@
 
 @layer base {
   :root {
-    /* Deep forest green + warm cream aesthetic */
-    --background: 40 20% 97%;
-    --foreground: 159 35% 12%;
+    /* Navy Blue + White + Light Grey */
+    --background: 0 0% 100%;
+    --foreground: 218 60% 12%;   /* navy-900 */
     --card: 0 0% 100%;
-    --card-foreground: 159 35% 12%;
+    --card-foreground: 218 60% 12%;
     --popover: 0 0% 100%;
-    --popover-foreground: 159 35% 12%;
-    --primary: 159 35% 15%;
-    --primary-foreground: 40 20% 97%;
-    --secondary: 160 15% 90%;
-    --secondary-foreground: 159 35% 12%;
-    --muted: 40 10% 92%;
-    --muted-foreground: 159 10% 38%;
-    --accent: 35 90% 55%;
-    --accent-foreground: 159 35% 10%;
-    --destructive: 0 70% 45%;
+    --popover-foreground: 218 60% 12%;
+    --primary: 218 58% 20%;      /* navy-800 */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 216 20% 96%;    /* ash-50 */
+    --secondary-foreground: 218 60% 12%;
+    --muted: 216 20% 96%;
+    --muted-foreground: 216 12% 38%;
+    --accent: 218 65% 40%;       /* navy-500 */
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 46%;
     --destructive-foreground: 0 0% 100%;
-    --border: 159 15% 85%;
-    --input: 159 15% 85%;
-    --ring: 35 90% 55%;
-    --radius: 0.25rem;
-    --chart-1: 159 35% 25%;
-    --chart-2: 35 90% 55%;
-    --chart-3: 200 40% 40%;
-    --chart-4: 0 65% 50%;
-    --chart-5: 280 35% 45%;
+    --border: 216 18% 90%;
+    --input: 216 18% 90%;
+    --ring: 218 65% 40%;
+    --radius: 0.5rem;
+    --chart-1: 218 58% 20%;
+    --chart-2: 218 65% 40%;
+    --chart-3: 216 12% 55%;
+    --chart-4: 12 70% 55%;
+    --chart-5: 150 40% 40%;
   }
 }
 
 @layer base {
   * { @apply border-border; }
-  html, body {
-    @apply bg-background text-foreground;
-    font-family: 'Manrope', ui-sans-serif, system-ui, sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
   }
   body {
+    @apply bg-background text-foreground;
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     margin: 0;
-    background-color: hsl(var(--background));
-    /* subtle grain texture using SVG noise */
-    background-image:
-      radial-gradient(1200px 500px at 90% -10%, rgba(217, 156, 43, 0.06), transparent 60%),
-      radial-gradient(1000px 600px at -10% 20%, rgba(46, 92, 71, 0.05), transparent 60%),
-      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.09  0 0 0 0 0.15  0 0 0 0 0.12  0 0 0 0.045 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-    background-attachment: fixed, fixed, fixed;
+    font-feature-settings: 'ss01', 'cv11';
   }
   h1, h2, h3, h4 {
-    font-family: 'Cormorant Garamond', Georgia, serif;
-    letter-spacing: -0.01em;
+    font-family: 'Inter', sans-serif;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+  }
+  .display {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 600;
+    letter-spacing: -0.03em;
   }
   .overline {
-    font-family: 'Manrope', sans-serif;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     font-size: 0.72rem;
     font-weight: 600;
+    color: hsl(218 65% 40%);
   }
-  .num {
-    font-variant-numeric: tabular-nums;
-  }
+  .num { font-variant-numeric: tabular-nums; }
+  ::selection { background: hsl(218 65% 40% / 0.18); color: hsl(218 60% 12%); }
 }
 
 @layer components {
-  .glass-header {
-    @apply backdrop-blur-xl bg-white/75 border-b border-black/5;
-  }
-  .card-flat {
-    @apply bg-card border border-border rounded-md;
-  }
+  .container-x { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
+  .container-tight { @apply mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8; }
+  .section { @apply py-14 sm:py-20 lg:py-24; }
+  .card-clean { @apply bg-card border border-border rounded-lg; }
   .pill {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-3 py-1 text-xs text-muted-foreground;
+    @apply inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-3 py-1 text-[11px] font-medium text-navy-700;
+  }
+  .badge-navy {
+    @apply inline-flex items-center gap-1 rounded-full bg-navy-50 text-navy-800 px-2.5 py-0.5 text-[11px] font-medium;
   }
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-[hsl(var(--primary))] px-6 py-3 text-primary-foreground font-medium text-sm hover:bg-[hsl(159,35%,20%)] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring))] disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-navy-800 px-5 py-2.5 text-white text-sm font-semibold
+           hover:bg-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-500 focus:ring-offset-2 disabled:opacity-50;
   }
-  .btn-accent {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-[hsl(var(--accent))] px-6 py-3 text-accent-foreground font-semibold text-sm hover:bg-[hsl(35,90%,50%)] focus:outline-none focus:ring-2 focus:ring-[hsl(159,35%,15%)] disabled:opacity-50;
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-white border border-border px-5 py-2.5 text-sm font-semibold text-navy-800
+           hover:bg-ash-50 focus:outline-none focus:ring-2 focus:ring-navy-500;
   }
-  .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-border px-6 py-3 font-medium text-sm hover:bg-white;
+  .btn-outline-white {
+    @apply inline-flex items-center justify-center gap-2 rounded-md border border-white/40 px-5 py-2.5 text-sm font-semibold text-white
+           hover:bg-white/10;
   }
-  .section-pad {
-    @apply py-16 md:py-24 px-6 md:px-10;
+  .btn-whatsapp {
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-[#25D366] px-5 py-2.5 text-white text-sm font-semibold hover:brightness-95;
   }
-  .container-narrow {
-    @apply mx-auto w-full max-w-6xl;
+  .link-nav {
+    @apply text-sm font-medium text-ash-700 hover:text-navy-800 transition-colors;
   }
+  .card-hover {
+    @apply transition-shadow hover:shadow-[0_1px_2px_rgba(15,23,42,0.06),0_8px_24px_rgba(15,23,42,0.06)];
+  }
+  .divider { @apply border-t border-border; }
 }
 
 @layer base {
