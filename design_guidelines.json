@@ -1,0 +1,125 @@
+{
+  "theme": "Light theme is strictly required for this platform. Legal, government-adjacent, and victim-focused portals must feel highly readable, calm, credible, and safe. Dark theme risks looking like a 'cyberpunk' or hacker site, which is deeply unsettling for victims of cybercrime.",
+  "colors": {
+    "background": "hsl(40, 20%, 97%)",
+    "foreground": "hsl(159, 35%, 12%)",
+    "card": "hsl(0, 0%, 100%)",
+    "card_foreground": "hsl(159, 35%, 12%)",
+    "popover": "hsl(0, 0%, 100%)",
+    "popover_foreground": "hsl(159, 35%, 12%)",
+    "primary": "hsl(159, 35%, 15%)",
+    "primary_foreground": "hsl(40, 20%, 97%)",
+    "secondary": "hsl(160, 15%, 85%)",
+    "secondary_foreground": "hsl(159, 35%, 12%)",
+    "accent": "hsl(35, 90%, 55%)",
+    "accent_foreground": "hsl(159, 35%, 10%)",
+    "muted": "hsl(40, 10%, 90%)",
+    "muted_foreground": "hsl(159, 10%, 40%)",
+    "destructive": "hsl(0, 70%, 45%)",
+    "destructive_foreground": "hsl(0, 0%, 100%)",
+    "border": "hsl(159, 15%, 85%)",
+    "input": "hsl(159, 15%, 85%)",
+    "ring": "hsl(35, 90%, 55%)",
+    "radius": "0.25rem",
+    "banned_colors": [
+      "#1B93A4",
+      "#7351B7",
+      "government blue/saffron/green gradients",
+      "purple gradients",
+      "pure black #000000"
+    ]
+  },
+  "typography": {
+    "headings": "Cormorant Garamond (Import from Google Fonts). Authoritative, editorial, credible.",
+    "body": "Manrope (Clean, highly legible, tech-forward sans).",
+    "rules": [
+      "DO NOT use generic sans (Inter, Roboto, Space Grotesk) for headings.",
+      "H1 must be text-4xl to text-6xl fluid, NEVER text-7xl+.",
+      "Use tracking-tight for large headings.",
+      "Use tracking-[0.2em] uppercase for overlines, labels, and small UI text.",
+      "Line-height: leading-none for headers, leading-relaxed for body text."
+    ]
+  },
+  "visual_enhancers": {
+    "surfaces": [
+      "Crystal Glass for Sticky Headers: backdrop-blur-xl bg-white/70, border-b border-black/5.",
+      "Cards: Flat solid background, subtle 1px border-border, no shadow by default, shadow-sm on hover.",
+      "Textures: Add a subtle CSS/SVG grain overlay globally to eliminate 'digital flatness'."
+    ],
+    "corners": "Subtle roundness, max 4px or 8px (rounded-sm or rounded-md). Avoid overly bubbly rounded-full except for specific CTA pills.",
+    "shadows": "Minimal. Rely on 1px borders instead of large drop shadows to maintain an 'auditable' and clean structural feel."
+  },
+  "components": {
+    "buttons": "Pill-shaped or slightly rounded (rounded-sm). Primary uses Deep Forest Green, Accents use Amber/Gold.",
+    "inputs": "Use Shadcn customized. Background white, 1px border. Focus state MUST use the Amber/Gold ring.",
+    "disclaimer_banner": "MANDATORY fixed/sticky top or bottom banner: 'Cyber Legal Aid is an independent Legal Technology Platform operated by LexOrbit Technologies. We are not affiliated with the Government of India or cybercrime.gov.in.'",
+    "whatsapp_float": "Fixed bottom-right float icon.",
+    "forms": "Multi-step logic. Container must have generous padding (p-8).",
+    "file_upload": "Drag & drop area with dashed border and calm, professional instructions."
+  },
+  "grids_layouts": {
+    "landing_page": "Bento Grid (Tetris Mode): Asymmetrical, wide gaps (gap-8), overlapping sections.",
+    "dashboard": "High Density Grid: Data correlation, tight gaps (gap-4). Modular UI pattern.",
+    "spacing": "Generous Spacing (p-12, py-24 for marketing sections). Mobile-first grids."
+  },
+  "motion": {
+    "rules": [
+      "No universal transitions (e.g., transition: all).",
+      "Staggered entrance animations for lists and grids (using Framer Motion).",
+      "Hover states must shift text/icon color slightly.",
+      "Micro-interactions on file upload and form transitions."
+    ]
+  },
+  "media_and_icons": {
+    "icon_library": "@phosphor-icons/react (Duotone weight for high-end look).",
+    "image_usage": [
+      {
+        "category": "Hero Background / Calm Office",
+        "url": "https://images.unsplash.com/photo-1765371515218-0a4c992ba8e2?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzR8MHwxfHNlYXJjaHwyfHxjYWxtJTIwcHJvZmVzc2lvbmFsJTIwb2ZmaWNlJTIwbWluaW1hbHxlbnwwfHx8fDE3ODQyNzE3NjJ8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Modern office with wooden accents"
+      },
+      {
+        "category": "Advocates Directory / Indian Lawyer Portrait 1",
+        "url": "https://images.unsplash.com/photo-1655048424687-29c152741a90?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2MDV8MHwxfHNlYXJjaHwzfHxpbmRpYW4lMjBwcm9mZXNzaW9uYWwlMjBwb3J0cmFpdCUyMGxhd3llcnxlbnwwfHx8fDE3ODQyNzE3NjJ8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Man in suit"
+      },
+      {
+        "category": "Advocates Directory / Indian Lawyer Portrait 2",
+        "url": "https://images.unsplash.com/photo-1742981365880-698cfb84492d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2MDV8MHwxfHNlYXJjaHw0fHxpbmRpYW4lMjBwcm9mZXNzaW9uYWwlMjBwb3J0cmFpdCUyMGxhd3llcnxlbnwwfHx8fDE3ODQyNzE3NjJ8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Man in suit sitting at desk"
+      },
+      {
+        "category": "Tech Action / Evidence Upload",
+        "url": "https://images.unsplash.com/photo-1499914485622-a88fac536970?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzF8MHwxfHNlYXJjaHwyfHx0eXBpbmclMjBkb2N1bWVudCUyMGxhcHRvcCUyMGhhbmRzfGVufDB8fHx8MTc4NDI3MTc2Mnww&ixlib=rb-4.1.0&q=85",
+        "description": "Person using laptop"
+      }
+    ],
+    "restrictions": "No cliché handcuffs, judge gavels, swords, or generic police imagery."
+  },
+  "accessibility": {
+    "contrast": "Minimum 4.5:1 for body text. Text over images MUST have a gradient overlay (bg-black/30) or text-shadow.",
+    "focus": "High contrast focus states (e.g., focus:ring-2 focus:ring-accent).",
+    "testing": "All interactive elements MUST have data-testid attributes (e.g., data-testid='submit-complaint-btn')."
+  },
+  "instructions_to_main_agent": [
+    "1. Install dependencies: `yarn add @phosphor-icons/react framer-motion sonner lucide-react`",
+    "2. Inject Google Fonts (Cormorant Garamond, Manrope) into public/index.html or import in index.css.",
+    "3. Overwrite tailwind.config.js with the provided colors.",
+    "4. Strip out default React center-aligned text from App.css.",
+    "5. Build a multi-step form logic with local state (mock backend if needed).",
+    "6. Build a persistent UI component for the Legal Disclaimer Banner and ensure it doesn't overlap the fixed header.",
+    "7. Implement standard Shadcn form, input, button, select, and dialog components, but heavily customize them with sharp edges, amber rings, and flat styles.",
+    "8. Implement an Admin Dashboard view and a User Dashboard view following High Density grid rules.",
+    "9. Create an AI generated complaint preview page (mock generation with setTimeout).",
+    "10. Add language toggle switch (English/Hindi) in header (can be mocked visually)."
+  ],
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "Avoid generic 'AI slop' aesthetic: no uniform gradients or default card-heavy center-aligned layouts.",
+    "Use glass-morphism effects with backdrop filters (12-24px blur).",
+    "NEVER use a completely transparent background for headers, overlays, or dropdowns. Always use solid or blurred backdrops.",
+    "DO NOT apply universal transitions (e.g., transition: all) which break framer-motion.",
+    "NEVER use placeholder image URLs (via.placeholder.com etc.). ONLY use the provided image URLs.",
+    "Use 'sonner' for toast notifications.",
+    "All interactive elements and key informational elements MUST include a data-testid attribute in kebab-case format."
+  ]
+}
