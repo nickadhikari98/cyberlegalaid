@@ -59,7 +59,7 @@ export default function Contact() {
               </div>
               <div>
                 <label className="text-xs font-semibold text-ash-700 uppercase tracking-wider">Phone *</label>
-                <Input data-testid="contact-phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} inputMode="numeric" />
+                <Input data-testid="contact-phone-input" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} inputMode="numeric" />
               </div>
             </div>
             <div>

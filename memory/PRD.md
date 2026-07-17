@@ -1,62 +1,77 @@
-# Cyber Legal Aid — PRD
+# Cyber Legal Aid — PRD (v2)
 
 ## Original Problem Statement
 Build a production-ready Legal Technology Platform for India ("Cyber Legal Aid" by LexOrbit Technologies).
-It is NOT a law firm, NOT a government website, NOT affiliated with cybercrime.gov.in. The platform assists
-victims in preparing, organising and submitting cybercrime complaints, and optionally connects them with
-independent advocates. Mandatory legal disclaimer on every page. Automation-ready via Pabbly Connect and
-WhatsApp Business.
+NOT a law firm, NOT a government website, NOT affiliated with cybercrime.gov.in. Assists victims in preparing,
+organising and submitting cybercrime complaints with optional advocate consultation. Mandatory legal disclaimer
+on every page. Google/Meta Ads-ready. Automation via Pabbly Connect + WhatsApp Business.
 
-## User Choices (v1)
+## User Choices
 - Stack: React + FastAPI + MongoDB
-- Scope: Full end-to-end (Landing + Multi-step complaint form + Evidence upload + Admin + Lawyer directory)
-- AI: Emergent LLM Key → Claude Sonnet 4.6 for complaint drafting (EN + HI)
-- Auth: Phone/OTP (MOCK — OTP returned in API response for demo)
-- Integrations mocked: Pabbly Connect, WhatsApp Business API
+- Theme (v2): White + Navy Blue + Light Grey — professional, premium, mobile-first, minimal animations
+- Pricing: Basic ₹499 / Standard ₹1,999 / Priority ₹4,999 (GST inclusive)
+- AI drafting: Claude Sonnet 4.6 via Emergent LLM Key (EN + HI)
+- Auth: Phone/OTP (MOCK — OTP in response)
+- Payments: Razorpay integrated with **DEMO** fallback when keys not configured
+- Pabbly: Webhook triggers on 10 events; URL env-configurable (empty by default = mocked)
+- Ads landing pages: 6 (UPI, Digital Arrest, Sextortion, Investment, Blackmail, generic Cyber Fraud)
 
 ## Architecture
-- Backend (FastAPI, MongoDB via motor):
-  - `server.py` — router with `/api` prefix, CORS, startup seed
-  - `models.py` — Complaint, Lawyer, Consultation, Lead, User (Pydantic)
-  - `auth.py` — Phone/OTP mock + JWT (30-day exp)
-  - `ai_service.py` — Claude Sonnet 4.6 via emergentintegrations
-  - `storage.py` — Emergent object storage for evidence
-  - `seed.py` — 6 verified lawyers + admin user (`9999900001`)
-- Frontend (React + Tailwind + shadcn):
-  - Deep forest green + warm cream aesthetic; Cormorant Garamond headings, Manrope body
-  - Pages: Landing, Report (5-step), Preview (AI draft + EN/HI toggle), Dashboard,
-    Lawyers, LawyerProfile, Consultation, Admin, HowItWorks, About
-  - Persistent DisclaimerBanner (top of every page), WhatsApp float button, glass header
+### Backend (FastAPI + MongoDB)
+- `server.py` — 30+ endpoints under `/api`
+- `models.py` — Complaint (new pipeline), Payment, SupportTicket, Lead, Consultation, Lawyer, User, PLANS catalog
+- `auth.py` — Phone/OTP mock + JWT
+- `payments.py` — Razorpay client + DEMO signature ('demo-signature')
+- `pabbly.py` — fire-and-forget webhook (10 events)
+- `ai_service.py` — Claude Sonnet 4.6 complaint drafting
+- `storage.py` — Emergent object storage for evidence
+- `seed.py` — 6 verified lawyers + admin (9999900001)
 
-## Implemented (v1 — Feb 2026)
-- Landing page with hero, 20 fraud categories, 4-step how-it-works, stats, lead-capture form, 3 testimonials, FAQ, final CTA
-- 5-step complaint intake with evidence drag-drop upload (Emergent object storage)
-- AI-drafted formal complaint (Claude Sonnet 4.6) in English AND Hindi with copy/download
-- User dashboard: complaints + consultations, statistics
-- Lawyer directory with state/specialization/language filters; profile page; consultation booking
-- Admin panel with OTP login, stats, complaints table with inline status editing, leads table
-- Mandatory legal disclaimer banner on every page; About + HowItWorks pages
-- 21/21 backend tests passing; full frontend E2E validated
+### Frontend (React + Tailwind + shadcn/ui)
+- Navy/white/grey palette · Inter + Fraunces typography
+- Pages: Landing, Services, Pricing, FAQs, Blog, BlogPost, Contact, About,
+  Report (6-step + auto-save), Preview (AI draft + consult modal), Payment, PaymentSuccess,
+  Dashboard (+support tickets), Lawyers, LawyerProfile, Consultation,
+  Admin (12 stats, tabs, search, refund, CSV export),
+  AdsLanding (6 dynamic /ads/:slug pages),
+  LegalPage (Privacy, T&C, Refund, Disclaimer, Grievance, DPDP — 6 pages)
+
+## Complaint Status Pipeline (v2)
+new_lead → payment_pending → documents_pending → under_review → drafting → customer_approval → completed → consultation_requested → closed
+
+## Pabbly Webhook Events
+new_lead · new_customer · complaint_submitted · payment_successful · payment_failed ·
+documents_uploaded · complaint_status_updated · consultation_requested · refund_initiated · support_ticket_raised
+
+## Implemented (v2 — Feb 2026)
+- Full re-theme to Navy Blue + White + Light Grey; new copy across the site
+- 6-step complaint form with localStorage auto-save
+- Razorpay integration with DEMO fallback + payment success flow
+- 10 legal + policy pages (Privacy, T&C, Refund, Disclaimer, Grievance, DPDP)
+- 6 Google-Ads-optimised landing pages with inline lead forms
+- SEO-friendly blog with 4 seed posts + individual post pages
+- Contact page with map + form
+- Customer dashboard with support tickets
+- Admin: revenue, today's leads, Google/Meta breakdown, search, refund, CSV export
+- 27/27 backend + 100% frontend flows tested green
 
 ## Prioritised Backlog
-### P0 (Ship-critical for production)
-- Real SMS gateway (Twilio / MSG91) to replace mock OTP
-- Real WhatsApp Business Cloud API + Pabbly Connect webhook wiring for lead auto-routing
-- Payment integration (Razorpay) for consultation fees + platform fees
-- File preview for uploaded evidence (image thumbnails, PDF viewer)
+### P0 (Ship-critical)
+- Configure real Razorpay keys (currently DEMO)
+- Configure real Pabbly webhook URL for WhatsApp/email/Sheets automation
+- Ownership checks on `/api/complaints/{id}/request-consultation` and `/api/payments/verify`
+- Real refund via Razorpay refunds API in `/api/admin/complaints/{id}/refund`
 
 ### P1
-- Complaint PDF export (currently plain-text .txt); e-signature block
-- Guest-view token in complaint URL to prevent complaint-ID enumeration
-- Multi-language for whole UI (currently only complaint draft supports Hindi)
-- Google reCAPTCHA on lead form; rate-limiting on OTP endpoint
-- Advocate onboarding self-serve portal (currently seeded)
-- Review + rating system for advocates
-- Ad campaign UTM tracking + analytics dashboard
+- SEO metadata + `robots.txt` + sitemap + JSON-LD schema per page
+- City-wise landing pages (e.g., /delhi/upi-fraud) for local SEO
+- Rate-limit OTP endpoint + Google reCAPTCHA on lead forms
+- PDF export of complaint (currently plain-text .txt)
+- Executive role + assignment UI in admin
 
 ### P2
-- Guided FAQ chatbot (LLM) for common cybercrime scenarios
-- Case-timeline / status tracker with auto WhatsApp updates
-- Regional advocate matching by pincode
-- Blog/CMS for SEO (guides per fraud type)
-- Refund workflow, terms of service, privacy policy pages
+- Real SMS/WhatsApp gateway (Twilio/MSG91 + WhatsApp Cloud API)
+- Google Sheets CRM sync via Pabbly (already wired via webhooks)
+- Advocate self-serve onboarding
+- Rating & review system for advocates
+- Guided FAQ chatbot for common queries (LLM)

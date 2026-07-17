@@ -431,7 +431,7 @@ function Step6({ draft, upd, setDraft, plans, selectedFraud }) {
                 <div className="text-sm font-bold text-navy-900">{p.name}</div>
                 {active && <CheckCircle size={18} weight="fill" className="text-navy-800" />}
               </div>
-              <div className="mt-2 text-2xl font-extrabold text-navy-900 num">₹{p.amount_paise / 100}</div>
+              <div className="mt-2 text-2xl font-extrabold text-navy-900 num">₹{(p.amount_paise / 100).toLocaleString("en-IN")}</div>
               <div className="text-[11px] text-ash-500">inclusive of GST</div>
               <ul className="mt-3 space-y-1 text-[11px] text-ash-700">
                 {p.features.slice(0, 3).map((f) => (

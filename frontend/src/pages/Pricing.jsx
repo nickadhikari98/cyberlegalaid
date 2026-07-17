@@ -28,7 +28,7 @@ export default function Pricing() {
             )}
             <div className="text-navy-500 text-sm font-semibold uppercase tracking-wider">{p.name}</div>
             <div className="mt-3 flex items-baseline gap-1">
-              <span className="text-4xl font-extrabold text-navy-900 num">₹{p.amount_paise / 100}</span>
+              <span className="text-4xl font-extrabold text-navy-900 num">₹{(p.amount_paise / 100).toLocaleString("en-IN")}</span>
               <span className="text-sm text-ash-500">/complaint</span>
             </div>
             <div className="text-xs text-ash-500 mt-1">Inclusive of GST</div>

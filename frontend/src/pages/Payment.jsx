@@ -105,11 +105,11 @@ export default function Payment() {
               <div className="text-sm text-navy-900 font-semibold">{(complaint.plan || "basic").toUpperCase()} plan</div>
               <div className="text-xs text-ash-500">Inclusive of GST</div>
             </div>
-            <div className="text-2xl font-extrabold text-navy-900 num">₹{amountRupees}</div>
+            <div className="text-2xl font-extrabold text-navy-900 num">₹{amountRupees.toLocaleString("en-IN")}</div>
           </div>
 
           <button data-testid="pay-now-btn" onClick={pay} disabled={processing} className="btn-primary w-full mt-8">
-            <CreditCard size={16} weight="fill" /> {processing ? "Processing…" : `Pay ₹${amountRupees}`}
+            <CreditCard size={16} weight="fill" /> {processing ? "Processing…" : `Pay ₹${amountRupees.toLocaleString("en-IN")}`}
           </button>
           <p className="text-[11px] text-ash-500 text-center mt-3 flex items-center justify-center gap-1"><Lock size={12} /> Secure payment via Razorpay</p>
         </div>
