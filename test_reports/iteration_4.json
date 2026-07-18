@@ -1,0 +1,30 @@
+{
+  "summary": "Iteration 4 backend retest for Cyber Legal Aid v2. Both critical iteration_3 gaps are now fully fixed and verified: (1) GET /api/complaints/{id}/pdf is registered at server.py:298-319 with correct 404/403/ownership branches, application/pdf response, Content-Disposition: attachment; filename=\"complaint-...\" header, %PDF- body, EN + HI language support, and lazy AI draft generation when ai_draft_{lang} is empty. (2) POST /api/complaints/{id}/request-consultation now uses Depends(get_current_user_optional) and enforces ownership at server.py:284 — returns 403 for a different user, 200 for owner/admin/executive, and remains public 200 for anonymous complaints (user_id=None). Ran full pytest suite: 37/37 passed in 156s. All 27 iteration_2 tests + all 10 iteration_3 tests are green.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "server.py:298-319 complaint_pdf handler is clean: 404 → 403 (auth mismatch) → 403 (owner-required-but-anonymous caller) → lazy AI draft → render_complaint_pdf → Response with proper Content-Disposition. Small polish suggestion: admins/executives currently pass through the auth-mismatch branch correctly but the two 403 branches could be collapsed into one (any protected complaint requires the caller to be owner OR admin/executive). Not a bug — behavior is correct.",
+    "server.py:280-295 request_consultation now enforces ownership identically to complaint_pdf. Anonymous (user_id=None) path remains public as required. Verified via test_request_consultation_anonymous_public + test_request_consultation_owner_ok + test_request_consultation_other_user_forbidden.",
+    "Carry-over from iteration 3 (still non-blocking): admin regex search at server.py:508-512 uses raw user input in $regex without re.escape() — a user with '.' or '*' in q could exploit. Low severity in an admin-only endpoint but worth escaping for hygiene."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100% (37/37)", "frontend": "not-tested-per-request"},
+  "test_credentials": "Admin 9999900001 (OTP from response). User A 9876543210. User B 9876500456. Razorpay DEMO mode active.",
+  "seed_data_creation": "Test run creates: 1 primary complaint + 8 additional complaints (mix of anonymous and user-A-owned), 1 evidence PNG, 2 leads (1 google_ads), 1 support ticket, 1 consultation, 4 payments (2 captured). All prefixed with TEST_ where applicable.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Iteration 3 is fully closed. Both previously-failing endpoints (GET /api/complaints/{id}/pdf and POST /api/complaints/{id}/request-consultation ownership) now pass end-to-end. Frontend was already 100% green in iteration_3 (exit-intent modal, preview PDF button correctly wired) — no re-test needed. If further changes are made, rerun `pytest /app/backend/tests/backend_test.py -v --junitxml=/app/test_reports/pytest/pytest_results.xml`. All 37 assertions should stay green.",
+  "rca of the issue": "N/A — both bugs fixed. Original RCA (iteration 3): main agent had imported render_complaint_pdf but never registered a route (fixed by adding the /complaints/{id}/pdf handler) and had no auth dependency on /complaints/{id}/request-consultation (fixed by adding Depends(get_current_user_optional) + ownership branch matching GET /complaints/{id})."
+}

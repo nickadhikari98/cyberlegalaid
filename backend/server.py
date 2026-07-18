@@ -278,9 +278,11 @@ async def submit_complaint(complaint_id: str):
 
 
 @api_router.post("/complaints/{complaint_id}/request-consultation")
-async def request_consultation(complaint_id: str):
+async def request_consultation(complaint_id: str, auth: Optional[dict] = Depends(get_current_user_optional)):
     doc = await db.complaints.find_one({"id": complaint_id}, {"_id": 0})
     if not doc: raise HTTPException(status_code=404, detail="Complaint not found")
+    if doc.get("user_id") and (not auth or (doc["user_id"] != auth.get("sub") and auth.get("role") not in ("admin", "executive"))):
+        raise HTTPException(status_code=403, detail="Forbidden")
     await db.complaints.update_one(
         {"id": complaint_id},
         {"$set": {"consult_advocate": True, "status": "consultation_requested",
@@ -291,6 +293,30 @@ async def request_consultation(complaint_id: str):
         "customer": {"name": doc["personal"]["full_name"], "phone": doc["personal"]["phone"]},
     })
     return {"ok": True, "complaint_id": complaint_id}
+
+
+@api_router.get("/complaints/{complaint_id}/pdf")
+async def complaint_pdf(complaint_id: str, language: str = "en", auth: Optional[dict] = Depends(get_current_user_optional)):
+    doc = await db.complaints.find_one({"id": complaint_id}, {"_id": 0})
+    if not doc:
+        raise HTTPException(status_code=404, detail="Complaint not found")
+    if doc.get("user_id") and auth and doc["user_id"] != auth.get("sub") and auth.get("role") not in ("admin", "executive"):
+        raise HTTPException(status_code=403, detail="Forbidden")
+    if doc.get("user_id") and not auth:
+        raise HTTPException(status_code=403, detail="Forbidden")
+    field = "ai_draft_hi" if language == "hi" else "ai_draft_en"
+    if not doc.get(field):
+        try:
+            draft = await generate_complaint_draft(doc, language=language)
+            await db.complaints.update_one({"id": complaint_id}, {"$set": {field: draft}})
+            doc[field] = draft
+        except Exception as e:
+            logger.error(f"AI draft-on-pdf failed: {e}")
+            raise HTTPException(status_code=502, detail="Could not draft complaint")
+    pdf = render_complaint_pdf(doc, language=language)
+    filename = f"complaint-{doc.get('reference_no', complaint_id[:8])}-{language}.pdf"
+    return Response(content=pdf, media_type="application/pdf",
+                    headers={"Content-Disposition": f'attachment; filename="{filename}"'})
 
 
 # ------------------------------------------------------------------
