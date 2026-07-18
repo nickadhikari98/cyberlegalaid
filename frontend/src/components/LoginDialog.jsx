@@ -5,6 +5,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "./ui/input-otp";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { toast } from "sonner";
+import { trackEvent } from "../lib/analytics";
 import { ShieldCheck } from "@phosphor-icons/react";
 
 export default function LoginDialog({ open, onOpenChange }) {
@@ -38,6 +39,8 @@ export default function LoginDialog({ open, onOpenChange }) {
     setLoading(true);
     try {
       const r = await api.post("/auth/verify-otp", { session_id: session.session_id, otp });
+      const isNew = !r.data.user?.created_at || (Date.now() - new Date(r.data.user.created_at).getTime() < 60_000);
+      if (isNew) trackEvent("sign_up", { method: "phone_otp" });
       login(r.data.token, r.data.user);
       toast.success("Welcome back");
       onOpenChange(false);

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { api } from "@/lib/api";
 import { toast } from "sonner";
+import { trackEvent } from "@/lib/analytics";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { PhoneCall, WhatsappLogo, EnvelopeSimple, MapPin, Clock } from "@phosphor-icons/react";
@@ -15,6 +16,7 @@ export default function Contact() {
     setLoading(true);
     try {
       await api.post("/leads", { ...form, source: "contact_page" });
+      trackEvent("lead_submitted", { source: "contact_page" });
       toast.success("Thank you. Our team will reach out shortly.");
       setForm({ full_name: "", phone: "", email: "", message: "" });
     } catch { toast.error("Could not submit"); }

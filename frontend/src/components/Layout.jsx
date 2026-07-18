@@ -3,6 +3,7 @@ import DisclaimerBanner from "./DisclaimerBanner";
 import Header from "./Header";
 import Footer from "./Footer";
 import WhatsAppFloat from "./WhatsAppFloat";
+import ExitIntent from "./ExitIntent";
 
 export default function Layout({ children }) {
   return (
@@ -12,6 +13,7 @@ export default function Layout({ children }) {
       <main className="flex-1">{children}</main>
       <Footer />
       <WhatsAppFloat />
+      <ExitIntent />
     </div>
   );
 }

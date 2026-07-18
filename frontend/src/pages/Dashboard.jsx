@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
+import { trackEvent } from "@/lib/analytics";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -174,6 +175,7 @@ function TicketDialog({ open, onOpenChange, onCreated }) {
     setLoading(true);
     try {
       await api.post("/support/tickets", { subject, message });
+      trackEvent("support_ticket", { subject });
       toast.success("Ticket created");
       setSubject(""); setMessage("");
       onOpenChange(false);

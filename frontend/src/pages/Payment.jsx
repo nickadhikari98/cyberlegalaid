@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api } from "@/lib/api";
 import { toast } from "sonner";
+import { trackEvent } from "@/lib/analytics";
 import { CheckCircle, CreditCard, ShieldCheck, Lock } from "@phosphor-icons/react";
 
 function loadRazorpayScript() {
@@ -42,7 +43,13 @@ export default function Payment() {
           razorpay_payment_id: `pay_demo_${Date.now()}`,
           razorpay_signature: "demo-signature",
         });
-        if (verify.data?.ok) nav(`/payment/success/${complaintId}`);
+        if (verify.data?.ok) {
+          trackEvent("purchase", {
+            transaction_id: `pay_demo_${Date.now()}`, value: order.amount_paise / 100,
+            currency: "INR", complaint_id: complaintId, plan: complaint.plan, demo: true,
+          });
+          nav(`/payment/success/${complaintId}`);
+        }
         return;
       }
 
@@ -70,7 +77,13 @@ export default function Payment() {
               razorpay_payment_id: resp.razorpay_payment_id,
               razorpay_signature: resp.razorpay_signature,
             });
-            if (v.data?.ok) nav(`/payment/success/${complaintId}`);
+            if (v.data?.ok) {
+              trackEvent("purchase", {
+                transaction_id: resp.razorpay_payment_id, value: order.amount_paise / 100,
+                currency: "INR", complaint_id: complaintId, plan: complaint.plan,
+              });
+              nav(`/payment/success/${complaintId}`);
+            }
           } catch { toast.error("Payment verification failed. Contact support with reference " + complaint.reference_no); }
         },
         modal: { ondismiss: () => setProcessing(false) },

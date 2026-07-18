@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import Seo from "@/components/Seo";
 import {
   ShieldCheck, WhatsappLogo, CheckCircle, ArrowRight, Lock, Clock, Star, CurrencyInr,
   Bank, CreditCard, IdentificationCard, Warning, Prohibit, TrendUp, ShoppingBag, Alarm,
@@ -35,8 +36,28 @@ const TRUST = [
 ];
 
 export default function Landing() {
+  const orgSchema = {
+    "@context": "https://schema.org",
+    "@type": "LegalService",
+    name: "Cyber Legal Aid",
+    alternateName: "LexOrbit Technologies",
+    description: "Independent Legal Technology Platform helping victims of cybercrime in India prepare and file professional complaints.",
+    url: process.env.REACT_APP_SITE_URL,
+    telephone: "+91-98XXX-XXXXX",
+    email: "support@cyberlegalaid.in",
+    address: { "@type": "PostalAddress", addressCountry: "IN", addressRegion: "Delhi", addressLocality: "Delhi" },
+    areaServed: "IN",
+    priceRange: "₹499-₹4999",
+    aggregateRating: { "@type": "AggregateRating", ratingValue: "4.8", reviewCount: "1200" },
+  };
   return (
     <div data-testid="landing-page">
+      <Seo
+        title="Victim of Cyber Fraud? Professional Complaint Filing Assistance"
+        description="Prepare your cybercrime complaint, organise evidence, receive filing assistance and optionally consult a verified advocate — all in one place. Starting ₹499."
+        canonical="/"
+        schema={orgSchema}
+      />
       {/* HERO */}
       <section className="relative overflow-hidden border-b border-border">
         <div className="absolute inset-0 pointer-events-none bg-gradient-to-b from-navy-50 to-white" />

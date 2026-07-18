@@ -1,7 +1,9 @@
 import React, { useState } from "react";
 import { useParams, Link } from "react-router-dom";
+import Seo from "@/components/Seo";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
+import { trackEvent } from "@/lib/analytics";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -102,6 +104,12 @@ export default function AdsLanding() {
         fraud_type: cfg.fraud_type || null,
         source: `google_ads_${slug}`,
       });
+      trackEvent("lead_submitted", {
+        source: `google_ads_${slug}`,
+        value: Number(form.amount_lost) || 0,
+        currency: "INR",
+        fraud_type: cfg.fraud_type,
+      });
       setDone(true);
       toast.success("Received. We'll call you within 30 minutes.");
     } catch { toast.error("Could not submit"); }
@@ -110,6 +118,11 @@ export default function AdsLanding() {
 
   return (
     <div data-testid={`ads-landing-${slug}`} className="min-h-screen bg-white">
+      <Seo
+        title={cfg.title}
+        description={cfg.subtitle}
+        canonical={`/ads/${slug}`}
+      />
       {/* HERO */}
       <section className="relative bg-gradient-to-b from-navy-50 to-white border-b border-border">
         <div className="container-x py-14 sm:py-20 grid lg:grid-cols-12 gap-8 items-start">

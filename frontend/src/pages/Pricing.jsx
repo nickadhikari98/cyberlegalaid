@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import Seo from "@/components/Seo";
 import { api } from "@/lib/api";
 import { CheckCircle, ArrowRight, ShieldCheck, Star } from "@phosphor-icons/react";
 
@@ -11,6 +12,11 @@ export default function Pricing() {
 
   return (
     <div data-testid="pricing-page" className="container-x section">
+      <Seo
+        title="Pricing — Basic ₹499 · Standard ₹1,999 · Priority ₹4,999"
+        description="Simple, transparent pricing for professional cybercrime complaint filing assistance in India. GST included."
+        canonical="/pricing"
+      />
       <div className="max-w-3xl">
         <span className="overline">Pricing</span>
         <h1 className="mt-2 text-4xl sm:text-5xl font-extrabold tracking-tight text-navy-900">Simple pricing. GST included.</h1>

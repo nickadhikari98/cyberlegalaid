@@ -1,6 +1,7 @@
 import React from "react";
 import { Link, useParams } from "react-router-dom";
 import { BLOG_POSTS } from "@/data/blog";
+import Seo from "@/components/Seo";
 import { ArrowLeft, ArrowRight, WhatsappLogo } from "@phosphor-icons/react";
 
 export default function BlogPost() {
@@ -10,8 +11,27 @@ export default function BlogPost() {
 
   const related = BLOG_POSTS.filter((p) => p.slug !== slug).slice(0, 3);
 
+  const articleSchema = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: post.title,
+    description: post.excerpt,
+    image: post.cover,
+    datePublished: post.date,
+    author: { "@type": "Organization", name: "Cyber Legal Aid" },
+    publisher: { "@type": "Organization", name: "LexOrbit Technologies" },
+  };
+
   return (
     <div data-testid="blog-post-page" className="container-tight section">
+      <Seo
+        title={post.title}
+        description={post.excerpt}
+        canonical={`/blog/${post.slug}`}
+        image={post.cover}
+        type="article"
+        schema={articleSchema}
+      />
       <Link to="/blog" className="inline-flex items-center gap-1 text-sm text-ash-700 hover:text-navy-900"><ArrowLeft size={14} /> Back to blog</Link>
       <span className="mt-6 badge-navy inline-block">{post.category}</span>
       <h1 className="mt-3 text-3xl sm:text-4xl font-extrabold tracking-tight text-navy-900">{post.title}</h1>

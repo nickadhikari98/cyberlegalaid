@@ -1,0 +1,54 @@
+version: "3.9"
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    environment:
+      MONGO_URL: mongodb://mongo:27017
+      DB_NAME: cyberlegalaid
+      CORS_ORIGINS: "*"
+      EMERGENT_LLM_KEY: ${EMERGENT_LLM_KEY}
+      JWT_SECRET: ${JWT_SECRET:-change-me}
+      APP_NAME: cyberlegalaid
+      PABBLY_WEBHOOK_URL: ${PABBLY_WEBHOOK_URL:-}
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "8001:8001"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        REACT_APP_BACKEND_URL: ${REACT_APP_BACKEND_URL}
+        REACT_APP_SITE_URL: ${REACT_APP_SITE_URL}
+        REACT_APP_GTM_ID: ${REACT_APP_GTM_ID:-}
+        REACT_APP_GA4_ID: ${REACT_APP_GA4_ID:-}
+        REACT_APP_META_PIXEL_ID: ${REACT_APP_META_PIXEL_ID:-}
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  mongo-data:

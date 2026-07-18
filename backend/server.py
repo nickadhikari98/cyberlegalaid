@@ -30,6 +30,7 @@ from auth import (  # noqa: E402
 )
 from storage import init_storage, put_object, get_object, mime_for, APP_NAME  # noqa: E402
 from ai_service import generate_complaint_draft  # noqa: E402
+from pdf_service import render_complaint_pdf  # noqa: E402
 from seed import seed_all  # noqa: E402
 import pabbly  # noqa: E402
 import payments  # noqa: E402
@@ -380,6 +381,16 @@ async def create_payment_order(payload: PaymentOrderCreate, auth: Optional[dict]
 
 @api_router.post("/payments/verify")
 async def verify_payment(payload: PaymentVerify):
+    # Ensure the order actually exists in our DB and is tied to the given complaint.
+    payment = await db.payments.find_one({"razorpay_order_id": payload.razorpay_order_id}, {"_id": 0})
+    if not payment:
+        raise HTTPException(status_code=404, detail="Order not found")
+    if payment.get("complaint_id") != payload.complaint_id:
+        raise HTTPException(status_code=400, detail="Order does not match complaint")
+    if payment.get("status") == "captured":
+        # Idempotent — return existing state
+        complaint = await db.complaints.find_one({"id": payload.complaint_id}, {"_id": 0})
+        return {"ok": True, "payment": payment, "complaint": complaint}
     ok = payments.verify_signature(payload.razorpay_order_id, payload.razorpay_payment_id, payload.razorpay_signature)
     if not ok:
         await db.payments.update_one({"razorpay_order_id": payload.razorpay_order_id}, {"$set": {"status": "failed"}})

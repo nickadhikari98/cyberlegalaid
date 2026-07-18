@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { api } from "@/lib/api";
 import { toast } from "sonner";
+import { trackEvent } from "@/lib/analytics";
 import { Sparkle, DownloadSimple, CheckCircle, Clock, ArrowRight, Copy, Scales, WhatsappLogo, X } from "@phosphor-icons/react";
 
 export default function Preview() {
@@ -58,6 +59,19 @@ export default function Preview() {
     a.click(); URL.revokeObjectURL(url);
   };
 
+  const downloadPdf = async () => {
+    try {
+      const r = await api.get(`/complaints/${id}/pdf`, { params: { language }, responseType: "blob" });
+      const url = URL.createObjectURL(r.data);
+      const a = document.createElement("a"); a.href = url;
+      a.download = `complaint-${complaint.reference_no}-${language}.pdf`;
+      a.click(); URL.revokeObjectURL(url);
+      trackEvent("download_pdf", { complaint_id: id, language });
+    } catch {
+      toast.error("Could not generate PDF");
+    }
+  };
+
   const markDelivered = async () => {
     try { await api.post(`/complaints/${id}/submit`); setComplaint({ ...complaint, status: "completed" }); toast.success("Marked as delivered"); }
     catch { toast.error("Could not update"); }
@@ -68,6 +82,7 @@ export default function Preview() {
     if (yes) {
       try {
         await api.post(`/complaints/${id}/request-consultation`);
+        trackEvent("consultation_request", { complaint_id: id, reference_no: complaint?.reference_no });
         toast.success("Consultation requested. Our team will call within 30 minutes.");
         setComplaint({ ...complaint, consult_advocate: true, status: "consultation_requested" });
       } catch { toast.error("Could not request consultation"); }
@@ -110,7 +125,8 @@ export default function Preview() {
             </div>
             <div className="flex gap-4 text-xs">
               <button data-testid="copy-draft-btn" onClick={copyDraft} className="flex items-center gap-1 text-ash-700 hover:text-navy-900"><Copy size={14} /> Copy</button>
-              <button data-testid="download-draft-btn" onClick={downloadDraft} className="flex items-center gap-1 text-ash-700 hover:text-navy-900"><DownloadSimple size={14} /> Download</button>
+              <button data-testid="download-draft-btn" onClick={downloadDraft} className="flex items-center gap-1 text-ash-700 hover:text-navy-900"><DownloadSimple size={14} /> TXT</button>
+              <button data-testid="download-pdf-btn" onClick={downloadPdf} className="flex items-center gap-1 text-ash-700 hover:text-navy-900"><DownloadSimple size={14} /> PDF</button>
             </div>
           </div>
           <div className="p-6 sm:p-8 min-h-[500px] whitespace-pre-wrap leading-relaxed text-navy-900 text-[15px]">

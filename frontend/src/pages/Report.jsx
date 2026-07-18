@@ -8,6 +8,7 @@ import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
 import { api } from "@/lib/api";
 import { FRAUD_CATEGORIES, INDIAN_STATES } from "@/lib/constants";
+import { trackEvent } from "@/lib/analytics";
 import {
   ArrowLeft, ArrowRight, CheckCircle, UploadSimple, X, FileText, Image as ImageIcon,
   CurrencyInr, Bank, CreditCard, ShoppingBag, TrendUp, CurrencyBtc, Alarm, Warning, Prohibit,
@@ -123,6 +124,11 @@ export default function Report() {
         source: sp.get("utm_source") || "website",
       };
       const r = await api.post("/complaints", payload);
+      trackEvent("complaint_submitted", {
+        complaint_id: r.data.id, reference_no: r.data.reference_no,
+        plan: r.data.plan, value: (r.data.amount_paise || 0) / 100, currency: "INR",
+        fraud_type: r.data.incident?.fraud_type,
+      });
       localStorage.removeItem(DRAFT_KEY);
       toast.success("Complaint saved. Redirecting to payment…");
       nav(`/payment/${r.data.id}`);

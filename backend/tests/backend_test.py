@@ -412,3 +412,159 @@ def test_admin_refund(session):
     g = session.get(f"{API}/complaints/{STATE['complaint_id']}").json()
     assert g["payment_status"] == "refunded"
     assert g["status"] == "closed"
+
+
+# ============================================================
+# Iteration 3 — PDF export, ownership, verify safeguards
+# ============================================================
+USER_B_PHONE = "9876500456"
+
+
+def _make_complaint(session, headers=None, plan="basic"):
+    """Create a complaint (optionally user-owned via headers) and return the dict."""
+    payload = {
+        "personal": {"full_name": "TEST_ Owner", "phone": USER_PHONE,
+                     "email": "owner@test.com", "city": "Delhi", "state": "Delhi"},
+        "incident": {"fraud_type": "upi_fraud", "incident_date": "2026-01-01",
+                     "amount_lost": 5000,
+                     "description": "PDF ownership test complaint description.",
+                     "suspect_phone": "9000000000"},
+        "financial": {"my_bank": "SBI", "fir_filed": False},
+        "additional": {"preferred_language": "en"},
+        "evidence_ids": [], "language": "en", "plan": plan, "source": "website",
+    }
+    r = session.post(f"{API}/complaints", json=payload, headers=headers or {})
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+@pytest.fixture(scope="module")
+def user_b_token(session):
+    r = session.post(f"{API}/auth/send-otp", json={"phone": USER_B_PHONE, "name": "User B"})
+    assert r.status_code == 200
+    d = r.json()
+    v = session.post(f"{API}/auth/verify-otp", json={"session_id": d["session_id"], "otp": d["demo_otp"]})
+    assert v.status_code == 200
+    return v.json()["token"]
+
+
+# ---------- PDF ----------
+def test_pdf_404_for_missing_complaint(session):
+    r = session.get(f"{API}/complaints/does-not-exist/pdf")
+    assert r.status_code == 404
+
+
+def test_pdf_download_english_anonymous(session):
+    """Anonymous complaint (user_id=None) — PDF endpoint should be public."""
+    c = _make_complaint(session)  # anonymous
+    STATE["anon_complaint_id"] = c["id"]
+    r = session.get(f"{API}/complaints/{c['id']}/pdf", timeout=60)
+    assert r.status_code == 200, r.text
+    assert r.headers.get("content-type", "").startswith("application/pdf"), r.headers
+    cd = r.headers.get("content-disposition", "").lower()
+    assert "attachment" in cd, f"Expected Content-Disposition attachment, got: {cd}"
+    assert r.content.startswith(b"%PDF-"), r.content[:20]
+    assert len(r.content) > 2 * 1024, f"PDF too small: {len(r.content)} bytes"
+
+
+def test_pdf_download_hindi(session):
+    cid = STATE.get("anon_complaint_id")
+    assert cid, "prior test must have created a complaint"
+    r = session.get(f"{API}/complaints/{cid}/pdf", params={"language": "hi"}, timeout=60)
+    assert r.status_code == 200, r.text
+    assert r.content.startswith(b"%PDF-")
+    assert len(r.content) > 2 * 1024
+
+
+def test_pdf_ownership_forbidden_for_other_user(session, user_b_token):
+    """When complaint has user_id=A, another logged-in user B must get 403."""
+    hdr_a = {"Authorization": f"Bearer {STATE['user_token']}"}
+    c = _make_complaint(session, headers=hdr_a)
+    STATE["owned_complaint_id"] = c["id"]
+
+    # Owner A can download
+    ra = session.get(f"{API}/complaints/{c['id']}/pdf", headers=hdr_a, timeout=60)
+    assert ra.status_code == 200, ra.text
+    assert ra.content.startswith(b"%PDF-")
+
+    # Other user B forbidden
+    hdr_b = {"Authorization": f"Bearer {user_b_token}"}
+    rb = session.get(f"{API}/complaints/{c['id']}/pdf", headers=hdr_b)
+    assert rb.status_code == 403, f"Expected 403, got {rb.status_code}: {rb.text}"
+
+
+# ---------- request-consultation ownership ----------
+def test_request_consultation_owner_ok(session):
+    """Owner of a user-tied complaint can request consultation."""
+    hdr_a = {"Authorization": f"Bearer {STATE['user_token']}"}
+    c = _make_complaint(session, headers=hdr_a)
+    r = session.post(f"{API}/complaints/{c['id']}/request-consultation", headers=hdr_a)
+    assert r.status_code == 200, r.text
+    g = session.get(f"{API}/complaints/{c['id']}", headers=hdr_a).json()
+    assert g["consult_advocate"] is True
+
+
+def test_request_consultation_other_user_forbidden(session, user_b_token):
+    hdr_a = {"Authorization": f"Bearer {STATE['user_token']}"}
+    hdr_b = {"Authorization": f"Bearer {user_b_token}"}
+    c = _make_complaint(session, headers=hdr_a)
+    r = session.post(f"{API}/complaints/{c['id']}/request-consultation", headers=hdr_b)
+    assert r.status_code == 403, f"Expected 403, got {r.status_code}: {r.text}"
+
+
+def test_request_consultation_anonymous_public(session):
+    """Anonymous complaints (user_id=None) — endpoint remains public (200)."""
+    c = _make_complaint(session)  # no auth => anonymous
+    r = session.post(f"{API}/complaints/{c['id']}/request-consultation")
+    assert r.status_code == 200
+
+
+# ---------- payments/verify safeguards ----------
+def test_verify_fabricated_order_returns_404(session):
+    cid = STATE.get("anon_complaint_id")
+    assert cid
+    r = session.post(f"{API}/payments/verify", json={
+        "complaint_id": cid,
+        "razorpay_order_id": "order_demo_FAKE_DOESNOTEXIST_123",
+        "razorpay_payment_id": "pay_fake",
+        "razorpay_signature": "demo-signature",
+    })
+    assert r.status_code == 404, f"Expected 404 for fabricated order, got {r.status_code}: {r.text}"
+
+
+def test_verify_mismatched_complaint_returns_400(session):
+    # Create a fresh complaint + order
+    c1 = _make_complaint(session)
+    c2 = _make_complaint(session)
+    ord_r = session.post(f"{API}/payments/order",
+                         json={"complaint_id": c1["id"], "plan": "basic"})
+    order_id = ord_r.json()["razorpay_order_id"]
+    # Try to verify against c2 (mismatch)
+    r = session.post(f"{API}/payments/verify", json={
+        "complaint_id": c2["id"],
+        "razorpay_order_id": order_id,
+        "razorpay_payment_id": "pay_x",
+        "razorpay_signature": "demo-signature",
+    })
+    assert r.status_code == 400, f"Expected 400 for mismatched complaint, got {r.status_code}: {r.text}"
+
+
+def test_verify_idempotent_on_already_captured(session):
+    # Create -> order -> verify -> verify again
+    c = _make_complaint(session)
+    ord_r = session.post(f"{API}/payments/order",
+                         json={"complaint_id": c["id"], "plan": "basic"})
+    order_id = ord_r.json()["razorpay_order_id"]
+    v1 = session.post(f"{API}/payments/verify", json={
+        "complaint_id": c["id"], "razorpay_order_id": order_id,
+        "razorpay_payment_id": "pay_demo_1", "razorpay_signature": "demo-signature",
+    })
+    assert v1.status_code == 200, v1.text
+    assert v1.json()["payment"]["status"] == "captured"
+    # Second verify — must be idempotent 200
+    v2 = session.post(f"{API}/payments/verify", json={
+        "complaint_id": c["id"], "razorpay_order_id": order_id,
+        "razorpay_payment_id": "pay_demo_2", "razorpay_signature": "demo-signature",
+    })
+    assert v2.status_code == 200, v2.text
+    assert v2.json()["payment"]["status"] == "captured"

@@ -1,0 +1,45 @@
+{
+  "summary": "Iteration 3 regression + new-feature testing for Cyber Legal Aid (PDF export, ownership checks, /payments/verify safeguards, exit-intent modal). Backend: 33/37 pytest tests passed. All 27 iteration_2 tests still pass. Of the new iteration_3 backend behaviours: /payments/verify safeguards (fabricated order_id -> 404, mismatched complaint_id -> 400, idempotent second verify -> 200) are correctly implemented and PASS. However TWO documented iteration_3 backend features are NOT implemented: (1) GET /api/complaints/{id}/pdf endpoint is completely missing from server.py (only the `from pdf_service import render_complaint_pdf` import exists, no route is registered); (2) POST /api/complaints/{id}/request-consultation ownership check is missing — a different logged-in user can still toggle consult_advocate on someone else's complaint. Frontend: exit-intent modal works perfectly (fires on mouseout w/ clientY<=0, session-storage prevents 2nd fire, correctly hidden on /admin, /dashboard, /report, /payment, /preview and visible on /, /services, /ads/*). Form submits and creates a lead with source='exit_intent/<path>'. Preview page renders 3 draft-header buttons (Copy, TXT, PDF) with the correct data-testids and gracefully shows a 'Could not generate PDF' toast when the backend 404s.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "GET /api/complaints/{id}/pdf", "issue": "Endpoint NOT IMPLEMENTED in server.py. Only `from pdf_service import render_complaint_pdf` is present at line 33 — no @api_router.get('/complaints/{id}/pdf') route is registered. All PDF requests (both anonymous and authenticated) return 404 'Not Found'. This affects: PDF EN, PDF HI, ownership 403 check, all frontend PDF download attempts.", "priority": "CRITICAL"},
+      {"endpoint": "POST /api/complaints/{id}/request-consultation", "issue": "Ownership check NOT IMPLEMENTED. Endpoint has no auth dependency and does not verify complaint.user_id against caller. Another logged-in user can flip any user-owned complaint to consult_advocate=true and status='consultation_requested'. Review request explicitly asked for 403 when a different user calls it. Server.py lines 280–293 accept any request.", "priority": "CRITICAL"}
+    ],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Preview -> Download PDF", "issue": "download-pdf-btn correctly wires to GET /api/complaints/{id}/pdf but backend returns 404 (endpoint missing). Frontend gracefully shows 'Could not generate PDF' toast — frontend code is correct; only blocked by backend.", "affected_selectors": ["[data-testid='download-pdf-btn']"]}
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "CRITICAL: Register GET /api/complaints/{id}/pdf in server.py — call render_complaint_pdf(complaint, language) from pdf_service and return Response(content=..., media_type='application/pdf', headers={'Content-Disposition': f'attachment; filename=\"complaint-{ref}-{lang}.pdf\"'}). Also: (a) 404 for missing complaint, (b) 403 when complaint.user_id is set and caller (via get_current_user_optional) is a different sub, (c) if ai_draft_{lang} is empty, call generate_complaint_draft() first and persist it (30s timeout OK).",
+    "CRITICAL: Add ownership check to POST /api/complaints/{id}/request-consultation. Use get_current_user_optional; when complaint.user_id is not None and (auth is None or auth['sub'] != complaint.user_id and auth.get('role') not in ('admin','executive')), raise 403. Anonymous complaints (user_id=None) must remain public 200.",
+    "OPTIONAL: The unused `from pdf_service import render_complaint_pdf` (server.py:33) is a red flag / lint miss confirming the endpoint was never registered."
+  ],
+  "critical_code_review_comments": [
+    "server.py line 33 imports render_complaint_pdf but never uses it — the PDF route was clearly forgotten. Confirms iteration 3 PDF endpoint feature is not delivered.",
+    "server.py lines 280–293 /complaints/{id}/request-consultation has no Depends(get_current_user_optional) and no ownership check — review request explicitly required 403 for other users but change was not implemented.",
+    "server.py lines 382–420 /payments/verify safeguards ARE implemented correctly: db.payments lookup by razorpay_order_id (404 if missing), complaint_id mismatch check (400), idempotent short-circuit when status=='captured' (no pabbly re-fire). Nicely done.",
+    "ExitIntent.jsx (frontend) correctly gates via sessionStorage 'cla_exit_intent_seen_v1', HIDDEN_ROUTES=[/admin,/dashboard,/payment,/preview,/report], and fires only when clientY<=0. Route matching uses startsWith so /payment/success/... and /preview/... are correctly excluded.",
+    "Layout.jsx correctly mounts <ExitIntent /> so it is present on all pages that use Layout. Verified visually.",
+    "Preview.jsx downloadPdf() sends `responseType: 'blob'` and includes trackEvent('download_pdf',...) — correct implementation on the frontend side, awaiting backend endpoint.",
+    "Carry-over from iteration 2: admin regex search still uses raw user input without re.escape() (server.py line 478). Not a new issue."
+  ],
+  "updated_files": [
+    "/app/backend/tests/backend_test.py (added 10 iteration_3 tests: PDF EN/HI/404/ownership, request-consultation owner/other-user/anon, /payments/verify fabricated/mismatched/idempotent)"
+  ],
+  "success_rate": {"backend": "89% (33/37) — 4 failing tests are ALL for the two missing iteration_3 features", "frontend": "100% of tested flows (exit-intent perfect; PDF button correctly wired, blocked by backend)"},
+  "test_credentials": "Admin phone 9999900001 (OTP from response). Regular users: 9876543210 (User A), 9876500456 (User B — added for ownership tests).",
+  "seed_data_creation": "Iteration 3 tests create 6 additional complaints (mix of anonymous and User-A-owned), 1 additional user (User B), and 3 additional demo payments. Prior iteration_2 seed data preserved.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "After main agent implements the two missing endpoints, rerun `pytest /app/backend/tests/backend_test.py -v` — all 37 tests should pass. Key iteration_3 tests to watch: test_pdf_download_english_anonymous, test_pdf_download_hindi, test_pdf_ownership_forbidden_for_other_user, test_request_consultation_other_user_forbidden. Payments/verify safeguards already verified working. Frontend exit-intent already verified working across home/services/ads/upi-fraud (visible) and admin/dashboard/report (hidden). Preview page uses data-testids: copy-draft-btn, download-draft-btn (TXT), download-pdf-btn. Consult modal has consult-yes / consult-no from iteration 2.",
+  "rca of the issue": "PDF endpoint: main agent added pdf_service.py and the import in server.py but forgot to register the @api_router.get('/complaints/{id}/pdf') route handler. request-consultation ownership: existing endpoint at server.py:280 was not modified to add get_current_user_optional dependency + ownership branching. Fix approach for both is trivial (~20 lines total)."
+}
