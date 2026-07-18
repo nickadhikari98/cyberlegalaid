@@ -505,10 +505,12 @@ async def admin_list_complaints(admin: dict = Depends(require_admin), status: Op
     query: dict = {}
     if status: query["status"] = status
     if q:
+        import re as _re
+        q_safe = _re.escape(q)
         query["$or"] = [
-            {"reference_no": {"$regex": q, "$options": "i"}},
-            {"personal.full_name": {"$regex": q, "$options": "i"}},
-            {"personal.phone": {"$regex": q}},
+            {"reference_no": {"$regex": q_safe, "$options": "i"}},
+            {"personal.full_name": {"$regex": q_safe, "$options": "i"}},
+            {"personal.phone": {"$regex": q_safe}},
         ]
     docs = await db.complaints.find(query, {"_id": 0}).sort("created_at", -1).to_list(500)
     return {"complaints": docs, "count": len(docs)}
